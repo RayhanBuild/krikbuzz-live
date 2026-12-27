@@ -20,8 +20,17 @@ function useLiveScore(matchId, onBallReceived) {
 
         lastSeqRef.current = latestSeq;
 
+        // Use secure WebSocket in production.
+        const apiUrl = import.meta.env.VITE_API_URL;
+
+        const wsBase =
+          import.meta.env.VITE_WS_URL ||
+          (apiUrl
+            ? apiUrl.replace(/^http/, "ws").replace(/\/api\/?$/, "") + "/ws"
+            : "ws://localhost:8080/ws");
+
         const socket = new WebSocket(
-          `ws://localhost:8080/ws?matchId=${matchId}&since=${latestSeq}`
+          `${wsBase}?matchId=${encodeURIComponent(matchId)}&since=${latestSeq}`
         );
 
         socketRef.current = socket;

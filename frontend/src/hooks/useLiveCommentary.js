@@ -52,9 +52,18 @@ function useLiveCommentary(matchId) {
       );
     };
 
+    // Build the WebSocket URL for local or production.
+    const apiUrl = import.meta.env.VITE_API_URL;
+
+    const wsBase =
+      import.meta.env.VITE_WS_URL ||
+      (apiUrl
+        ? apiUrl.replace(/^http/, "ws").replace(/\/api\/?$/, "")
+        : "ws://localhost:8080");
+
     // Connect first so new events aren't missed during initial loading
     socket = new WebSocket(
-      `ws://localhost:8080/ws/commentary?matchId=${encodeURIComponent(matchId)}`
+      `${wsBase}/ws/commentary?matchId=${encodeURIComponent(matchId)}`
     );
 
     socket.onopen = () => {

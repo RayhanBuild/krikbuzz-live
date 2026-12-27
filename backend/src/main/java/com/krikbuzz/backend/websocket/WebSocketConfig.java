@@ -1,6 +1,7 @@
 
 package com.krikbuzz.backend.websocket;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
@@ -13,6 +14,9 @@ public class WebSocketConfig implements WebSocketConfigurer {
     private final LiveMatchWebSocketHandler liveMatchWebSocketHandler;
     private final ChatWebSocketHandler chatWebSocketHandler;
     private final CommentaryWebSocketHandler commentaryWebSocketHandler;
+
+    @Value("${app.frontend.url:http://localhost:5173}")
+    private String frontendUrl;
 
     public WebSocketConfig(
             LiveMatchWebSocketHandler liveMatchWebSocketHandler,
@@ -28,22 +32,27 @@ public class WebSocketConfig implements WebSocketConfigurer {
     public void registerWebSocketHandlers(
             WebSocketHandlerRegistry registry) {
 
+        String[] allowedOrigins = {
+                "http://localhost:5173",
+                frontendUrl
+        };
+
         // Live cricket scoring
         registry.addHandler(
                 liveMatchWebSocketHandler,
                 "/ws"
-        ).setAllowedOrigins("http://localhost:5173");
+        ).setAllowedOrigins(allowedOrigins);
 
         // Fan chat
         registry.addHandler(
                 chatWebSocketHandler,
                 "/ws/chat"
-        ).setAllowedOrigins("http://localhost:5173");
+        ).setAllowedOrigins(allowedOrigins);
 
-        // AI-style local cricket commentary
+        // Live commentary
         registry.addHandler(
                 commentaryWebSocketHandler,
                 "/ws/commentary"
-        ).setAllowedOrigins("http://localhost:5173");
+        ).setAllowedOrigins(allowedOrigins);
     }
 }

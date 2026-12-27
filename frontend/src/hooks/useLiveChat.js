@@ -41,9 +41,18 @@ function useLiveChat(matchId) {
       });
     };
 
+    // Build the WebSocket URL for local or production.
+    const apiUrl = import.meta.env.VITE_API_URL;
+
+    const wsBase =
+      import.meta.env.VITE_WS_URL ||
+      (apiUrl
+        ? apiUrl.replace(/^http/, "ws").replace(/\/api\/?$/, "")
+        : "ws://localhost:8080");
+
     // Connect to chat WebSocket
     socket = new WebSocket(
-      `ws://localhost:8080/ws/chat?matchId=${encodeURIComponent(matchId)}`
+      `${wsBase}/ws/chat?matchId=${encodeURIComponent(matchId)}`
     );
 
     socketRef.current = socket;
