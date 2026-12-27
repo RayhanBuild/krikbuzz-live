@@ -1,18 +1,15 @@
+
 # Build stage
 FROM maven:3.9.11-eclipse-temurin-21 AS builder
 
 WORKDIR /app
 
+COPY settings.xml .
 COPY pom.xml .
 COPY src ./src
 
-# Retry Maven downloads if Maven Central is temporarily rate-limited
-RUN for attempt in 1 2 3 4 5; do \
-      mvn -B -U clean package -DskipTests && break; \
-      if [ "$attempt" -eq 5 ]; then exit 1; fi; \
-      echo "Maven download failed. Retrying in $((attempt * 15)) seconds..."; \
-      sleep $((attempt * 15)); \
-    done
+# Build using Google Maven Central mirror
+RUN mvn -s settings.xml -B clean package -DskipTests
 
 # Runtime stage
 FROM eclipse-temurin:21-jre
