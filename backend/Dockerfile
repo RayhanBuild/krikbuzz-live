@@ -1,21 +1,21 @@
 
-# Stage 1: Build Spring Boot application
+# Build stage
 FROM maven:3.9.11-eclipse-temurin-21 AS builder
 
 WORKDIR /app
 
-COPY backend/pom.xml ./pom.xml
-COPY backend/src ./src
+COPY pom.xml .
+COPY src ./src
 
 RUN mvn -B clean package -DskipTests
 
-# Stage 2: Run application
+# Runtime stage
 FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
-COPY --from=builder /app/target/backend-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=builder /app/target/*.jar app.jar
 
-EXPOSE 10000
+EXPOSE 8080
 
-CMD ["sh", "-c", "java -Dserver.port=${PORT:-10000} -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.jar"]
